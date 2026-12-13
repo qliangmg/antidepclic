@@ -6,6 +6,23 @@ import {
 
 const TEAL = "#1D9E75";
 
+// Icônes d'organes (healthicons, non incluses dans Tabler) — foie et reins
+const ORGAN_SVG = {
+  "hc-liver": `<path fill="currentColor" d="M154.13 98.45c-74.523-.454-118.57 44.693-124.821 87.952c-13.777 104.53-24.78 197.596 42.572 226.59c21.234 9.14 139.689-96.135 223.23-119.239c10.255-63.758 9.712-95.298 3.509-157.142c0 0-3.245-18.8-17.582-21.94c-29.596-6.482-80.816-16.355-126.909-16.22zm267.935 10.313c-30.34-.091-65.864 3.56-95.367 9.5c-6.687 1.347-10.656 15.303-9.916 19.024c5.8 59.214 6.503 87.53-2.395 149.486c165.98-69.253 180.409-116.413 178.531-136.756c-2.967-32.153-33.145-41.14-70.853-41.254M284.659 314.628c-39.357 14.62-79.953 40.882-113.676 64.54c20.086 5.945 56.674 6.638 74.525-3.397c18.28-15.838 34.462-37.393 39.15-61.143z"/>`,
+  "hc-kidneys": `<path fill="currentColor" d="M344.1 40.2c-10 4.77-17.3 11.14-20.6 18.48s-3.5 16.4 3.3 29.82c4.8 9.28 14.3 20.4 23.7 32.7c9.4 12.2 18.8 25.9 22.4 42.2c4.7 21.5-2.9 44-8.9 63.8c-3.1 10-5.8 19.3-7 26.9s-.6 13.2 1.1 16.5c6.1 11.4 14.3 16.3 25 17.9s24.1-1 37.5-7.1c26.9-12 53.3-37.9 61.4-61.3c6.4-18.3 4.5-63-8.3-103.2c-12.7-40.18-35.8-75.54-65.2-83.88c-19.7-4.57-47.3-.68-64.4 7.18m-240.6-7.16C74.09 41.39 51.04 76.75 38.25 117C25.46 157.1 23.63 201.8 30 220.1c8.14 23.4 34.53 49.3 61.39 61.3c13.41 6.1 26.81 8.7 37.51 7.1s18.9-6.5 25-17.9c1.7-3.3 2.3-8.9 1.1-16.5s-3.9-16.9-7-26.9c-6-19.8-13.6-42.3-8.9-63.8c3.6-16.3 13-30 22.4-42.2c9.4-12.3 18.9-23.42 23.7-32.7c6.8-13.42 6.6-22.48 3.3-29.82s-10.6-13.7-20.6-18.47c-21-7-42.9-13.15-64.4-7.17m59.1 118.86c-3 5.9-5 11.6-6.3 17.2c12.6 6.3 23.8 13.8 28.3 20.4c25 36.3 33.8 107.5 35 168.9c1.1 61.4-4.5 121-4.5 121l17.8 2s5.8-60.6 4.6-123.4c-1.1-62.7-8.3-135.4-38.1-178.7c-8.3-12-22.3-20.7-36.8-27.4m186.8 0c-14.5 6.7-28.5 15.4-36.8 27.4c-29.8 43.3-37 116-38.1 178.7c-1.2 62.8 4.6 123.4 4.6 123.4l17.8-2s-5.6-59.6-4.5-121c1.2-61.4 10-132.6 35-168.9c4.5-6.6 15.7-14.1 28.3-20.4c-1.3-6.1-3.8-12.4-6.3-17.2"/>`,
+};
+
+// Composant Icône : rend un SVG d'organe (hc-*) ou une icône Tabler (ti-*)
+function Icon({ name, size, color, className, style }) {
+  if (ORGAN_SVG[name]) {
+    return (
+      <svg viewBox="0 0 512 512" width={size} height={size} fill={color || "currentColor"} style={{ flexShrink: 0, ...style }} aria-hidden dangerouslySetInnerHTML={{ __html: ORGAN_SVG[name] }} />
+    );
+  }
+  return <i className={`ti ${name}`} style={{ fontSize: size, color, ...style }} aria-hidden></i>;
+}
+
+
 function computeResults(symptomScores, selectedCI, selectedMeds) {
   const activeSymptoms = Object.entries(symptomScores).filter(([, v]) => v > 0);
   if (activeSymptoms.length === 0) return [];
@@ -345,7 +362,7 @@ export default function App() {
                       return (
                         <div key={c.id} onClick={() => toggleCI(c.id)} style={{ background: on ? col.bg : "var(--color-background-primary)", border: `${on ? "1.5px" : "0.5px"} solid ${on ? col.onBorder : "var(--color-border-tertiary)"}`, borderLeft: `4px solid ${on ? col.onBorder : col.border}`, borderRadius: "var(--border-radius-md)", padding: "10px 14px", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, transition: "all 0.15s" }}>
                           <div style={{ width: 30, height: 30, borderRadius: "50%", background: col.bg, border: `1px solid ${on ? col.onBorder : col.border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                            <i className={`ti ${on ? "ti-check" : c.icon}`} style={{ fontSize: 15, color: col.icon }} aria-hidden></i>
+                            {on ? <i className="ti ti-check" style={{ fontSize: 15, color: col.icon }} aria-hidden></i> : <Icon name={c.icon} size={15} color={col.icon} />}
                           </div>
                           <span style={{ fontSize: 13, color: on ? col.text : "var(--color-text-primary)", fontWeight: on ? 500 : 400, lineHeight: 1.3 }}>{c.label}</span>
                         </div>
@@ -497,7 +514,7 @@ export default function App() {
                                   onClick={clickable ? () => setOpenEffect(p => ({ ...p, [key]: !p[key] })) : undefined}
                                   style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 8px", background: isOpen ? fm.color : fm.bg, border: `0.5px solid ${fm.border}`, borderRadius: "var(--border-radius-md)", cursor: clickable ? "pointer" : "default" }}
                                 >
-                                  <i className={`ti ${ef.icon}`} style={{ fontSize: 11, color: isOpen ? "white" : fm.color }} aria-hidden></i>
+                                  <Icon name={ef.icon} size={11} color={isOpen ? "white" : fm.color} />
                                   <span style={{ fontSize: 11, color: isOpen ? "white" : fm.color, lineHeight: 1.2 }}>{ef.label}</span>
                                   {clickable && <i className={`ti ${isOpen ? "ti-chevron-up" : "ti-info-circle"}`} style={{ fontSize: 10, color: isOpen ? "white" : fm.color, opacity: 0.7 }} aria-hidden></i>}
                                 </div>
@@ -512,7 +529,7 @@ export default function App() {
                             return (
                               <div key={`d${i}`} style={{ marginTop: 6, padding: "8px 10px", background: fm.bg, border: `0.5px solid ${fm.border}`, borderRadius: "var(--border-radius-md)" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 3 }}>
-                                  <i className={`ti ${ef.icon}`} style={{ fontSize: 11, color: fm.color }} aria-hidden></i>
+                                  <Icon name={ef.icon} size={11} color={fm.color} />
                                   <span style={{ fontSize: 11, fontWeight: 500, color: fm.color }}>{ef.label}</span>
                                   <span style={{ fontSize: 9, color: fm.color, opacity: 0.8, fontFamily: "var(--font-mono)" }}>{fm.label}</span>
                                 </div>
